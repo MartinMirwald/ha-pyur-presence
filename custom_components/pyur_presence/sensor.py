@@ -20,7 +20,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
-from . import CONF_DEVICES, DOMAIN, PresenceEntry
+from . import CONF_DEVICES, DOMAIN, PresenceEntry, router_device_info
 from .api import Host, InvalidAuth, RouterError
 from .diagnostics import Channel, Value, interval_errors, parse_device, parse_docsis, parse_stations
 
@@ -198,11 +198,7 @@ async def async_setup_entry(
 ) -> None:
     """Register router metrics and discover optional DOCSIS channel entities."""
     diagnostics = DiagnosticsCoordinator(hass, entry)
-    device = DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)}, name="PŸUR Kabelbox",
-        manufacturer="Sagemcom", model="F@st 3896-15",
-        configuration_url=entry.runtime_data.router.origin,
-    )
+    device = router_device_info(entry)
     selected = entry.options.get(CONF_DEVICES, {})
     registry = er.async_get(hass)
     prefix = f"{entry.entry_id}:client:"

@@ -26,6 +26,8 @@ Copy `custom_components/pyur_presence` from this repository to `/config/custom_c
 
 ## Tracker states
 
+Find your selected device trackers on the **PŸUR Kabelbox** device page or in the integration's entity list. Their entity IDs start with `device_tracker.`.
+
 | State | What Home Assistant received |
 | --- | --- |
 | Home | The router reports the device as active. |

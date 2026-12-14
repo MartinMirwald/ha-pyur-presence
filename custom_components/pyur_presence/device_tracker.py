@@ -1,12 +1,13 @@
 """Expose selected devices from the cable box as presence trackers."""
 
 from homeassistant.components.device_tracker import ScannerEntity, SourceType
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import CONF_DEVICES, PresenceCoordinator, PresenceEntry
+from . import CONF_DEVICES, PresenceCoordinator, PresenceEntry, router_device_info
 
 
 async def async_setup_entry(
@@ -19,7 +20,11 @@ async def async_setup_entry(
     registry = er.async_get(hass)
     prefix = f"{entry.entry_id}:"
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.unique_id.startswith(prefix) and entity.unique_id[len(prefix):] not in selected:
+        if (
+            entity.domain == Platform.DEVICE_TRACKER
+            and entity.unique_id.startswith(prefix)
+            and entity.unique_id[len(prefix):] not in selected
+        ):
             registry.async_remove(entity.entity_id)
     async_add_entities(
         PresenceTracker(entry, mac, name) for mac, name in selected.items()
@@ -37,6 +42,7 @@ class PresenceTracker(CoordinatorEntity[PresenceCoordinator], ScannerEntity):
         self.mac = mac
         self.tracker_id = f"{entry.entry_id}:{mac}"
         self._attr_name = name
+        self._attr_device_info = router_device_info(entry)
 
     @property
     def unique_id(self) -> str:

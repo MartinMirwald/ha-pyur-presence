@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import Host, InvalidAuth, Router, RouterError
@@ -40,6 +41,17 @@ class PresenceCoordinator(DataUpdateCoordinator[dict[str, Host]]):
 
 
 type PresenceEntry = ConfigEntry[PresenceCoordinator]
+
+
+def router_device_info(entry: PresenceEntry) -> DeviceInfo:
+    """Group the trackers and diagnostic sensors under the same cable box."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, entry.entry_id)},
+        name="PŸUR Kabelbox",
+        manufacturer="Sagemcom",
+        model="F@st 3896-15",
+        configuration_url=entry.runtime_data.router.origin,
+    )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PresenceEntry) -> bool:
