@@ -6,9 +6,11 @@ Lokale Anwesenheitserkennung mit der PŸUR-Kabelbox **Sagemcom F@st 3896-15**. H
 
 Home Assistant ab 2026.12 und eine vom Home-Assistant-Host erreichbare Kabelbox mit privater IPv4-Adresse werden vorausgesetzt. Der API-Test auf einer PŸUR F@st 3896-15 war erfolgreich. Weitere Modelle und abweichende Provider-Firmware sind ungetestet.
 
-1. In HACS unter **Benutzerdefinierte Repositories** die URL `https://github.com/MartinMirwald/ha-pyur-presence` mit der Kategorie **Integration** hinzufügen.
-2. **PŸUR Kabelbox** herunterladen und Home Assistant neu starten.
-3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **PŸUR Kabelbox** suchen.
+[![Im Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=MartinMirwald&repository=ha-pyur-presence&category=integration)
+
+1. In Home Assistant unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository `MartinMirwald/ha-pyur-presence` eingeben. Wenn der Marketplace danach fragt, GitHub verbinden und als Typ **Integration** auswählen.
+2. **PŸUR Kabelbox** im Marketplace öffnen und installieren. Home Assistant neu starten, falls der Marketplace dazu auffordert.
+3. Die Einrichtung öffnen oder unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **PŸUR Kabelbox** suchen.
 4. Die lokale Router-IP eingeben, meist `192.168.0.1`, und das Passwort für die Weboberfläche des Routers angeben.
 5. Die Geräte auswählen, die als Anwesenheitstracker erscheinen sollen.
 
@@ -23,6 +25,6 @@ Für eine manuelle Installation den Ordner `custom_components/pyur_presence` aus
 
 ## English
 
-Local presence tracking for the PŸUR Sagemcom F@st 3896-15 cable box. Add this repository to HACS as a custom **Integration**, download **PŸUR Kabelbox**, restart Home Assistant, then add it under **Settings → Devices & services**. Enter the router's private IPv4 address and web UI password, then choose which devices to track. Home Assistant polls the router every 30 seconds. A failed poll marks trackers unavailable. Other router models and ISP firmware are untested.
+Local presence tracking for the PŸUR Sagemcom F@st 3896-15 cable box. In **Settings → Marketplace → Add from link**, enter `MartinMirwald/ha-pyur-presence` and connect GitHub when prompted. Install **PŸUR Kabelbox** and open its setup flow or add it under **Settings → Devices & services**. Enter the router's private IPv4 address and web UI password, then choose which devices to track. Home Assistant polls the router every 30 seconds. A failed poll marks trackers unavailable. Other router models and ISP firmware are untested.
 
 The modem authentication protocol is also documented in [DOCSight's PŸUR modem notes](https://github.com/itsDNNS/docsight/wiki/Modem-PYUR-FAST3896-15).
