@@ -1,6 +1,7 @@
 {
   "domain": "pyur_presence",
   "name": "PŸUR Kabelbox",
+  "categories": ["computers_network"],
   "codeowners": ["@MartinMirwald"],
   "config_flow": true,
   "documentation": "https://github.com/MartinMirwald/ha-pyur-presence",
