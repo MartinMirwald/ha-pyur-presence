@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit der PŸUR-Kabelbox verbinden",
+        "data": {"host": "Lokale IPv4-Adresse", "password": "Router-Passwort"}
+      },
+      "devices": {
+        "title": "Geräte auswählen",
+        "description": "Home Assistant überwacht die Geräte, die du hier auswählst. Du kannst die Auswahl später ändern.",
+        "data": {"devices": "Geräte"}
+      },
+      "reauth_confirm": {
+        "title": "Erneut an der Kabelbox anmelden",
+        "data": {"password": "Router-Passwort"}
+      }
+    },
+    "error": {
+      "invalid_host": "Gib eine private IPv4-Adresse ein.",
+      "invalid_auth": "Die Kabelbox hat die Anmeldung abgelehnt.",
+      "cannot_connect": "Die Geräteliste der Kabelbox konnte nicht gelesen werden."
+    },
+    "abort": {
+      "already_configured": "Diese Kabelbox ist bereits eingerichtet.",
+      "reauth_successful": "Das Router-Passwort wurde aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Geräte auswählen",
+        "data": {"devices": "Geräte"}
+      }
+    }
+  }
+}

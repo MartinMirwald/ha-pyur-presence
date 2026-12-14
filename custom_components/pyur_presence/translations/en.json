@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the PŸUR cable box",
+        "data": {"host": "Local IPv4 address", "password": "Router password"}
+      },
+      "devices": {
+        "title": "Select devices",
+        "description": "Home Assistant will track the devices you select here. You can change the selection later.",
+        "data": {"devices": "Devices"}
+      },
+      "reauth_confirm": {
+        "title": "Sign in to the cable box again",
+        "data": {"password": "Router password"}
+      }
+    },
+    "error": {
+      "invalid_host": "Enter a private IPv4 address.",
+      "invalid_auth": "The router did not accept the credentials.",
+      "cannot_connect": "Could not read the cable box host list."
+    },
+    "abort": {
+      "already_configured": "This cable box is already configured.",
+      "reauth_successful": "The router password was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Select devices",
+        "data": {"devices": "Devices"}
+      }
+    }
+  }
+}
