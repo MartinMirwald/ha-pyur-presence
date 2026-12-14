@@ -42,6 +42,25 @@ class Host:
     name: str
     ip: str | None
     active: bool
+    last_seen: str | None = None
+    link: str | None = None
+
+
+def normalize_mac(address: object) -> str | None:
+    """Convert the MAC formats returned by the host and Wi-Fi endpoints."""
+    if not isinstance(address, str):
+        return None
+    address = address.lower().replace(":", "").replace("-", "")
+    if not re.fullmatch(r"[a-f0-9]{12}", address):
+        return None
+    return ":".join(address[index:index + 2] for index in range(0, 12, 2))
+
+
+def optional_text(value: object) -> str | None:
+    """Keep short, non-empty text fields from the router."""
+    if not isinstance(value, str):
+        return None
+    return value.strip()[:120] or None
 
 
 def parse_hosts(payload: object) -> dict[str, Host]:
@@ -56,23 +75,25 @@ def parse_hosts(payload: object) -> dict[str, Host]:
     for row in rows:
         if not isinstance(row, dict):
             continue
-        address = row.get("macaddress")
+        mac = normalize_mac(row.get("macaddress"))
         active = row.get("active")
-        if not isinstance(address, str) or not isinstance(active, bool):
+        if mac is None or not isinstance(active, bool):
             continue
-        address = address.lower().replace(":", "").replace("-", "")
-        if not re.fullmatch(r"[a-f0-9]{12}", address):
-            continue
-        mac = ":".join(address[index:index + 2] for index in range(0, 12, 2))
-        name = row.get("hostname")
-        name = name.strip()[:100] if isinstance(name, str) else ""
+        name = optional_text(row.get("hostname"))
         try:
-            ip = str(IPv4Address(row.get("ipaddress")))
+            raw_ip = row.get("ipaddress")
+            ip = str(IPv4Address(raw_ip)) if isinstance(raw_ip, str) else None
         except ValueError:
             ip = None
         previous = hosts.get(mac)
         if previous is None or active or not previous.active:
-            hosts[mac] = Host(name or mac, ip, active)
+            hosts[mac] = Host(
+                name or mac,
+                ip,
+                active,
+                optional_text(row.get("lastseen")),
+                optional_text(row.get("link")),
+            )
     if rows and not hosts:
         raise RouterError("Host list contains no recognized devices")
     return hosts
@@ -101,6 +122,7 @@ class Router:
             ProxyHandler({}), NoRedirect(), HTTPCookieProcessor(self.cookies)
         )
         self.logged_in = False
+        self.closed = False
         self.lock = Lock()
 
     def _cookie(self, name: str, request: Request) -> str:
@@ -168,22 +190,29 @@ class Router:
             raise RouterError("Unexpected authentication response")
 
     def get_hosts(self) -> dict[str, Host]:
-        """Get a snapshot and renew an expired session once."""
+        """Read the host snapshot."""
+        return parse_hosts(self.read("hosts"))
+
+    def read(self, path: str) -> object:
+        """Read one API endpoint and renew an expired session once."""
         with self.lock:
+            if self.closed:
+                raise RouterError("Router session is closed")
             if not self.logged_in:
                 self._login()
-            status, payload = self._request("hosts")
+            status, payload = self._request(path)
             if status in (401, 403):
                 self.logged_in = False
                 self._login()
-                status, payload = self._request("hosts")
+                status, payload = self._request(path)
             if status != 200:
-                raise RouterError(f"Host list returned HTTP {status}")
-            return parse_hosts(payload)
+                raise RouterError(f"Router read returned HTTP {status}")
+            return payload
 
     def close(self) -> None:
         """End the local login when the entry is unloaded."""
         with self.lock:
+            self.closed = True
             try:
                 if self.logged_in:
                     self._request("logout", {})

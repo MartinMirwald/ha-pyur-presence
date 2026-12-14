@@ -3,16 +3,23 @@
     "step": {
       "user": {
         "title": "Connect to the PŸUR cable box",
-        "data": {"host": "Local IPv4 address", "password": "Router password"}
+        "data": {
+          "host": "Local IPv4 address",
+          "password": "Router password"
+        }
       },
       "devices": {
         "title": "Select devices",
         "description": "Home Assistant will track the devices you select here. You can change the selection later.",
-        "data": {"devices": "Devices"}
+        "data": {
+          "devices": "Devices"
+        }
       },
       "reauth_confirm": {
         "title": "Sign in to the cable box again",
-        "data": {"password": "Router password"}
+        "data": {
+          "password": "Router password"
+        }
       }
     },
     "error": {
@@ -29,7 +36,118 @@
     "step": {
       "init": {
         "title": "Select devices",
-        "data": {"devices": "Devices"}
+        "data": {
+          "devices": "Devices"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_devices": {
+        "name": "Active devices"
+      },
+      "known_devices": {
+        "name": "Known devices"
+      },
+      "wifi_24": {
+        "name": "2.4 GHz Wi-Fi devices"
+      },
+      "wifi_5": {
+        "name": "5 GHz Wi-Fi devices"
+      },
+      "last_boot": {
+        "name": "Last restart"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "boot_count": {
+        "name": "Boot count"
+      },
+      "firmware": {
+        "name": "Firmware version"
+      },
+      "hardware_version": {
+        "name": "Hardware version"
+      },
+      "model": {
+        "name": "Reported model"
+      },
+      "downstream_count": {
+        "name": "Downstream channels"
+      },
+      "upstream_count": {
+        "name": "Upstream channels"
+      },
+      "downstream_min_snr": {
+        "name": "Lowest QAM downstream SNR"
+      },
+      "downstream_min_power": {
+        "name": "Lowest downstream power"
+      },
+      "downstream_max_power": {
+        "name": "Highest downstream power"
+      },
+      "upstream_min_power": {
+        "name": "Lowest upstream power"
+      },
+      "upstream_max_power": {
+        "name": "Highest upstream power"
+      },
+      "uncorrectable_interval": {
+        "name": "Uncorrectable codewords since last poll"
+      },
+      "client_ip": {
+        "name": "{client} IPv4 address"
+      },
+      "client_link": {
+        "name": "{client} connection type"
+      },
+      "client_last_seen": {
+        "name": "{client} last seen"
+      },
+      "client_wifi_band": {
+        "name": "{client} Wi-Fi band"
+      },
+      "client_wifi_rate_24": {
+        "name": "{client} reported 2.4 GHz link rate"
+      },
+      "client_wifi_rate_5": {
+        "name": "{client} reported 5 GHz link rate"
+      },
+      "downstream_frequency": {
+        "name": "Downstream channel {channel} frequency"
+      },
+      "downstream_power": {
+        "name": "Downstream channel {channel} power"
+      },
+      "downstream_modulation": {
+        "name": "Downstream channel {channel} modulation"
+      },
+      "downstream_snr": {
+        "name": "Downstream channel {channel} SNR"
+      },
+      "downstream_unerrored_codewords": {
+        "name": "Downstream channel {channel} error-free codewords"
+      },
+      "downstream_correctable_codewords": {
+        "name": "Downstream channel {channel} correctable codewords"
+      },
+      "downstream_uncorrectable_codewords": {
+        "name": "Downstream channel {channel} uncorrectable codewords"
+      },
+      "upstream_frequency": {
+        "name": "Upstream channel {channel} frequency"
+      },
+      "upstream_power": {
+        "name": "Upstream channel {channel} power"
+      },
+      "upstream_modulation": {
+        "name": "Upstream channel {channel} modulation"
+      },
+      "upstream_symbol_rate": {
+        "name": "Upstream channel {channel} reported symbol rate"
       }
     }
   }

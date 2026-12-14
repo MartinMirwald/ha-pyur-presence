@@ -13,7 +13,7 @@ from .api import Host, InvalidAuth, Router, RouterError
 
 DOMAIN = "pyur_presence"
 CONF_DEVICES = "devices"
-PLATFORMS = [Platform.DEVICE_TRACKER]
+PLATFORMS = [Platform.DEVICE_TRACKER, Platform.SENSOR]
 LOGGER = logging.getLogger(__name__)
 
 

@@ -3,16 +3,23 @@
     "step": {
       "user": {
         "title": "Mit der PŸUR-Kabelbox verbinden",
-        "data": {"host": "Lokale IPv4-Adresse", "password": "Router-Passwort"}
+        "data": {
+          "host": "Lokale IPv4-Adresse",
+          "password": "Router-Passwort"
+        }
       },
       "devices": {
         "title": "Geräte auswählen",
         "description": "Home Assistant überwacht die Geräte, die du hier auswählst. Du kannst die Auswahl später ändern.",
-        "data": {"devices": "Geräte"}
+        "data": {
+          "devices": "Geräte"
+        }
       },
       "reauth_confirm": {
         "title": "Erneut an der Kabelbox anmelden",
-        "data": {"password": "Router-Passwort"}
+        "data": {
+          "password": "Router-Passwort"
+        }
       }
     },
     "error": {
@@ -29,7 +36,118 @@
     "step": {
       "init": {
         "title": "Geräte auswählen",
-        "data": {"devices": "Geräte"}
+        "data": {
+          "devices": "Geräte"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_devices": {
+        "name": "Aktive Geräte"
+      },
+      "known_devices": {
+        "name": "Bekannte Geräte"
+      },
+      "wifi_24": {
+        "name": "WLAN-Geräte auf 2,4 GHz"
+      },
+      "wifi_5": {
+        "name": "WLAN-Geräte auf 5 GHz"
+      },
+      "last_boot": {
+        "name": "Letzter Neustart"
+      },
+      "uptime": {
+        "name": "Betriebszeit"
+      },
+      "boot_count": {
+        "name": "Anzahl der Starts"
+      },
+      "firmware": {
+        "name": "Firmware-Version"
+      },
+      "hardware_version": {
+        "name": "Hardware-Version"
+      },
+      "model": {
+        "name": "Gemeldetes Modell"
+      },
+      "downstream_count": {
+        "name": "Downstream-Kanäle"
+      },
+      "upstream_count": {
+        "name": "Upstream-Kanäle"
+      },
+      "downstream_min_snr": {
+        "name": "Niedrigster QAM-Downstream-SNR"
+      },
+      "downstream_min_power": {
+        "name": "Niedrigster Downstream-Pegel"
+      },
+      "downstream_max_power": {
+        "name": "Höchster Downstream-Pegel"
+      },
+      "upstream_min_power": {
+        "name": "Niedrigster Upstream-Pegel"
+      },
+      "upstream_max_power": {
+        "name": "Höchster Upstream-Pegel"
+      },
+      "uncorrectable_interval": {
+        "name": "Nicht korrigierbare Codewörter seit letzter Abfrage"
+      },
+      "client_ip": {
+        "name": "{client} IPv4-Adresse"
+      },
+      "client_link": {
+        "name": "{client} Verbindungstyp"
+      },
+      "client_last_seen": {
+        "name": "{client} zuletzt gesehen"
+      },
+      "client_wifi_band": {
+        "name": "{client} WLAN-Band"
+      },
+      "client_wifi_rate_24": {
+        "name": "{client} gemeldete 2,4-GHz-Datenrate"
+      },
+      "client_wifi_rate_5": {
+        "name": "{client} gemeldete 5-GHz-Datenrate"
+      },
+      "downstream_frequency": {
+        "name": "Downstream-Kanal {channel} Frequenz"
+      },
+      "downstream_power": {
+        "name": "Downstream-Kanal {channel} Pegel"
+      },
+      "downstream_modulation": {
+        "name": "Downstream-Kanal {channel} Modulation"
+      },
+      "downstream_snr": {
+        "name": "Downstream-Kanal {channel} SNR"
+      },
+      "downstream_unerrored_codewords": {
+        "name": "Downstream-Kanal {channel} Fehlerfreie Codewörter"
+      },
+      "downstream_correctable_codewords": {
+        "name": "Downstream-Kanal {channel} Korrigierbare Codewörter"
+      },
+      "downstream_uncorrectable_codewords": {
+        "name": "Downstream-Kanal {channel} Nicht korrigierbare Codewörter"
+      },
+      "upstream_frequency": {
+        "name": "Upstream-Kanal {channel} Frequenz"
+      },
+      "upstream_power": {
+        "name": "Upstream-Kanal {channel} Pegel"
+      },
+      "upstream_modulation": {
+        "name": "Upstream-Kanal {channel} Modulation"
+      },
+      "upstream_symbol_rate": {
+        "name": "Upstream-Kanal {channel} Gemeldete Symbolrate"
       }
     }
   }
