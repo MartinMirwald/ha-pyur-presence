@@ -1,6 +1,6 @@
 # PŸUR Cable Box for Home Assistant
 
-Track the presence of selected devices with the PŸUR **Sagemcom F@st 3896-15** cable box. Home Assistant reads the router's device list over your local network every 30 seconds and creates one `device_tracker` entity for each device you select.
+Track the presence of selected devices with the PŸUR **Sagemcom F@st 3896-15** cable box. Home Assistant reads the router's device list over your local network and creates one `device_tracker` entity for each device you select.
 
 ## Requirements
 
@@ -34,11 +34,15 @@ Find your selected device trackers on the **PŸUR Kabelbox** device page or in t
 | Away | The router reports the device as inactive, or the device is missing from a successful poll. |
 | Unavailable | The router poll failed. |
 
-The router may take a while to detect a Wi-Fi disconnection. The 30-second polling interval controls how often Home Assistant reads the current state from the router.
+### Polling intervals
+
+Open the integration's options, confirm your device selection, and set each tracker's interval from 5 to 3600 seconds. The default is 30 seconds, including for trackers created before this setting was available.
+
+The router returns a single device list. The integration shares each request across the trackers that are due and keeps the previous state of slower trackers until their next refresh. The router may take a while to detect a Wi-Fi disconnection, even with a short interval.
 
 ## Diagnostics
 
-The router device in Home Assistant shows active devices, the estimated last restart, the lowest downstream QAM signal-to-noise ratio, and the number of uncorrectable DOCSIS codewords since the previous poll by default. Router, Wi-Fi, and DOCSIS diagnostics are refreshed every two minutes.
+The router device in Home Assistant shows active devices, the estimated last restart, the lowest downstream QAM signal-to-noise ratio, and the number of uncorrectable DOCSIS codewords since the previous poll by default. Device-list sensors use the shared tracker requests. Router uptime, Wi-Fi station counts, and DOCSIS diagnostics refresh separately every two minutes.
 
 Enable additional sensors from the integration's entity list. Optional sensors include counts of known devices and associated Wi-Fi stations per band, uptime, boot count, model and hardware and firmware versions, channel counts, and upstream and downstream power ranges. Per-channel readings include frequency, power, modulation, downstream SNR and codeword counters, and the reported upstream symbol rate. Selected devices also have optional sensors for their IPv4 address, connection type, last-seen value, Wi-Fi band, and reported link rate per band.
 

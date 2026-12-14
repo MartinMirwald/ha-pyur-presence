@@ -9,10 +9,27 @@ from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from . import CONF_DEVICES, DOMAIN, PresenceEntry
+from . import (
+    CONF_DEVICES,
+    CONF_POLL_INTERVALS,
+    DEFAULT_POLL_INTERVAL,
+    DOMAIN,
+    MAX_POLL_INTERVAL,
+    MIN_POLL_INTERVAL,
+    PresenceEntry,
+)
 from .api import Host, InvalidAuth, Router, RouterError
 
 PASSWORD = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
+POLL_INTERVAL = selector.NumberSelector(
+    selector.NumberSelectorConfig(
+        min=MIN_POLL_INTERVAL,
+        max=MAX_POLL_INTERVAL,
+        step=1,
+        mode=selector.NumberSelectorMode.BOX,
+        unit_of_measurement="s",
+    )
+)
 
 
 def _read_once(address: str, password: str) -> dict[str, Host]:
@@ -27,14 +44,19 @@ def _labels(hosts: dict[str, Host], saved: dict[str, str]) -> dict[str, str]:
     return saved | {mac: host.name for mac, host in hosts.items()}
 
 
+def _device_label(mac: str, name: str, hosts: dict[str, Host]) -> str:
+    host = hosts.get(mac)
+    address = host.ip if host and host.ip else mac
+    return f"{name} · {address}"
+
+
 def _device_schema(
     hosts: dict[str, Host], names: dict[str, str], selected: list[str]
 ) -> probatio.Schema:
-    options = []
-    for mac, name in sorted(names.items(), key=lambda item: (item[1].casefold(), item[0])):
-        host = hosts.get(mac)
-        address = host.ip if host and host.ip else mac
-        options.append({"value": mac, "label": f"{name} · {address}"})
+    options = [
+        {"value": mac, "label": _device_label(mac, name, hosts)}
+        for mac, name in sorted(names.items(), key=lambda item: (item[1].casefold(), item[0]))
+    ]
     return probatio.Schema(
         {
             probatio.Required(CONF_DEVICES, default=selected): selector.SelectSelector(
@@ -120,7 +142,10 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class PresenceOptions(config_entries.OptionsFlowWithReload):
-    """Change which devices have presence entities."""
+    """Choose tracked devices and their individual refresh intervals."""
+
+    def __init__(self) -> None:
+        self.devices: dict[str, str] = {}
 
     async def async_step_init(self, user_input=None):
         entry: PresenceEntry = self.config_entry
@@ -128,9 +153,43 @@ class PresenceOptions(config_entries.OptionsFlowWithReload):
         saved = entry.options.get(CONF_DEVICES, {})
         names = _labels(hosts, saved)
         if user_input is not None:
-            return self.async_create_entry(
-                data={CONF_DEVICES: {mac: names[mac] for mac in user_input[CONF_DEVICES]}}
-            )
+            self.devices = {mac: names[mac] for mac in user_input[CONF_DEVICES]}
+            if not self.devices:
+                return self.async_create_entry(data={CONF_DEVICES: {}})
+            return await self.async_step_intervals()
         return self.async_show_form(
             step_id="init", data_schema=_device_schema(hosts, names, list(saved))
         )
+
+    async def async_step_intervals(self, user_input=None):
+        entry: PresenceEntry = self.config_entry
+        hosts = entry.runtime_data.data or {}
+        saved = entry.options.get(CONF_POLL_INTERVALS, {})
+        values = {mac: saved.get(mac, DEFAULT_POLL_INTERVAL) for mac in self.devices}
+        errors = {}
+        if user_input is not None:
+            values = {mac: float(value) for mac, value in user_input[CONF_POLL_INTERVALS].items()}
+            if all(value.is_integer() for value in values.values()):
+                return self.async_create_entry(
+                    data={
+                        CONF_DEVICES: self.devices,
+                        CONF_POLL_INTERVALS: {mac: int(value) for mac, value in values.items()},
+                    }
+                )
+            errors[CONF_POLL_INTERVALS] = "invalid_poll_interval"
+        fields = {
+            mac: {
+                "selector": POLL_INTERVAL,
+                "label": _device_label(mac, name, hosts),
+                "required": True,
+            }
+            for mac, name in self.devices.items()
+        }
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_POLL_INTERVALS, default=values): selector.ObjectSelector(
+                    selector.ObjectSelectorConfig(fields=fields)
+                )
+            }
+        )
+        return self.async_show_form(step_id="intervals", data_schema=schema, errors=errors)

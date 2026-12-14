@@ -39,7 +39,17 @@
         "data": {
           "devices": "Geräte"
         }
+      },
+      "intervals": {
+        "title": "Prüfintervalle einstellen",
+        "description": "Lege fest, wie oft der Anwesenheitsstatus jedes ausgewählten Geräts aktualisiert wird.",
+        "data": {
+          "poll_intervals": "Prüfintervalle"
+        }
       }
+    },
+    "error": {
+      "invalid_poll_interval": "Gib für jedes Gerät eine ganze Zahl zwischen 5 und 3600 Sekunden ein."
     }
   },
   "entity": {

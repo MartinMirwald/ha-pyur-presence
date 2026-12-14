@@ -39,7 +39,17 @@
         "data": {
           "devices": "Devices"
         }
+      },
+      "intervals": {
+        "title": "Set tracker polling intervals",
+        "description": "Choose how often to refresh the presence state of each selected device.",
+        "data": {
+          "poll_intervals": "Polling intervals"
+        }
       }
+    },
+    "error": {
+      "invalid_poll_interval": "Enter a whole number from 5 to 3600 seconds for each device."
     }
   },
   "entity": {

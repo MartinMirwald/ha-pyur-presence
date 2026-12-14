@@ -14,6 +14,10 @@ from .api import Host, InvalidAuth, Router, RouterError
 
 DOMAIN = "pyur_presence"
 CONF_DEVICES = "devices"
+CONF_POLL_INTERVALS = "poll_intervals"
+DEFAULT_POLL_INTERVAL = 30
+MIN_POLL_INTERVAL = 5
+MAX_POLL_INTERVAL = 3600
 PLATFORMS = [Platform.DEVICE_TRACKER, Platform.SENSOR]
 LOGGER = logging.getLogger(__name__)
 
@@ -27,17 +31,48 @@ class PresenceCoordinator(DataUpdateCoordinator[dict[str, Host]]):
             LOGGER,
             name=DOMAIN,
             config_entry=entry,
-            update_interval=timedelta(seconds=30),
+            update_interval=timedelta(seconds=DEFAULT_POLL_INTERVAL),
         )
         self.router = router
+        saved = entry.options.get(CONF_POLL_INTERVALS, {})
+        self.tracker_intervals = {
+            mac: saved.get(mac, DEFAULT_POLL_INTERVAL)
+            for mac in entry.options.get(CONF_DEVICES, {})
+        }
+        self.tracker_hosts: dict[str, Host | None] = {}
+        self._tracker_deadlines: dict[str, int] = {}
+        self._requested_trackers: set[str] = set()
+
+    async def async_request_tracker_refresh(self, mac: str) -> None:
+        """Include a manually refreshed tracker in the next shared request."""
+        self._requested_trackers.add(mac)
+        await self.async_request_refresh()
 
     async def _async_update_data(self) -> dict[str, Host]:
         try:
-            return await self.hass.async_add_executor_job(self.router.get_hosts)
+            hosts = await self.hass.async_add_executor_job(self.router.get_hosts)
         except InvalidAuth as error:
             raise ConfigEntryAuthFailed from error
         except RouterError as error:
+            self.update_interval = timedelta(
+                seconds=min([DEFAULT_POLL_INTERVAL, *self.tracker_intervals.values()])
+            )
             raise UpdateFailed(str(error)) from error
+
+        # Match Home Assistant's whole-second scheduling base.
+        now = int(self.hass.loop.time())
+        for mac, interval in self.tracker_intervals.items():
+            if (
+                not self.last_update_success
+                or mac in self._requested_trackers
+                or self._tracker_deadlines.get(mac, now) <= now
+            ):
+                self.tracker_hosts[mac] = hosts.get(mac)
+                self._tracker_deadlines[mac] = now + interval
+        self._requested_trackers.clear()
+        next_poll = min(self._tracker_deadlines.values(), default=now + DEFAULT_POLL_INTERVAL)
+        self.update_interval = timedelta(seconds=max(1, next_poll - now))
+        return hosts
 
 
 type PresenceEntry = ConfigEntry[PresenceCoordinator]

@@ -50,10 +50,15 @@ class PresenceTracker(CoordinatorEntity[PresenceCoordinator], ScannerEntity):
 
     @property
     def is_connected(self) -> bool:
-        host = self.coordinator.data.get(self.mac)
+        host = self.coordinator.tracker_hosts.get(self.mac)
         return host is not None and host.active
 
     @property
     def ip_address(self) -> str | None:
-        host = self.coordinator.data.get(self.mac)
+        host = self.coordinator.tracker_hosts.get(self.mac)
         return host.ip if host else None
+
+    async def async_update(self) -> None:
+        """Refresh this tracker's state when requested by Home Assistant."""
+        if self.enabled:
+            await self.coordinator.async_request_tracker_refresh(self.mac)
